@@ -1,5 +1,9 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { colors } from '../../theme/colors';
+import { borderRadius } from '../../theme/borderRadius';
+import { shadows } from '../../theme/shadows';
+import { typography } from '../../theme';
 
 interface ButtonProps {
   label: string;
@@ -61,17 +65,10 @@ const Button: React.FC<ButtonProps> = ({
 
 const styles = StyleSheet.create({
   baseButton: {
-    borderRadius: 12,
+    borderRadius: borderRadius.large,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3,
-    elevation: 3,
+    ...shadows.medium,
   },
   // Size variants
   small: {
@@ -91,13 +88,13 @@ const styles = StyleSheet.create({
   },
   // Type variants
   ButtonSuccess: {
-    backgroundColor: '#10b981',
+    backgroundColor: colors.success,
   },
   ButtonWarning: {
-    backgroundColor: '#f59e0b',
+    backgroundColor: colors.warning,
   },
   ButtonError: {
-    backgroundColor: '#ef4444',
+    backgroundColor: colors.error,
   },
   // Text styles
   baseText: {
@@ -105,10 +102,10 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
   smallText: {
-    fontSize: 13,
+    fontSize: typography.small.fontSize,
   },
   mediumText: {
-    fontSize: 15,
+    fontSize: typography.body.fontSize,
   },
   largeText: {
     fontSize: 17,
