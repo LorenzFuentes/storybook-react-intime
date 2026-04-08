@@ -23,36 +23,6 @@ type Story = StoryObj<typeof LoginScreen>;
 export const Default: Story = {
   render: () => <LoginScreen />,
 };
-
-// export const WithPreFilledCredentials: Story = {
-//   render: () => (
-//     <LoginScreen
-//       initialEmail="user@example.com"
-//       initialPassword="password123"
-//     />
-//   ),
-// };
-
-// export const LoadingState: Story = {
-//   render: () => (
-//     <LoginScreen
-//       isLoading={true}
-//       initialEmail="user@example.com"
-//       initialPassword="password123"
-//     />
-//   ),
-// };
-
-// export const ErrorState: Story = {
-//   render: () => (
-//     <LoginScreen
-//       showError={true}
-//       initialEmail="user@example.com"
-//       initialPassword="wrongpassword"
-//     />
-//   ),
-// };
-
 export const WithCustomLoginHandler: Story = {
   render: () => (
     <LoginScreen
