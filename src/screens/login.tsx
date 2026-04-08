@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, SafeAreaView, Alert } from 'react-native';
+import { View, Text, StyleSheet, SafeAreaView, Alert, Platform } from 'react-native';
 import Button from '../components/Button/Button';
 import Input from '../components/Input/Input';
 import { colors } from '../theme/colors';
 import { spacing } from '../theme/spacing';
 import { typography } from '../theme/typography';
-import { shadows } from '../theme/shadows';
 import { borderRadius } from '../theme/borderRadius';
 
 interface LoginScreenProps {
@@ -13,8 +12,10 @@ interface LoginScreenProps {
   initialPassword?: string;
   showError?: boolean;
   isLoading?: boolean;
-  onLogin?: (email: string, password: string) => void;
+  onLogin?: (email: string, password: string) => Promise<void>;
 }
+
+const API_URL = 'https://intime-data.onrender.com/admin';
 
 const LoginScreen: React.FC<LoginScreenProps> = ({
   initialEmail = '',
@@ -27,6 +28,21 @@ const LoginScreen: React.FC<LoginScreenProps> = ({
   const [password, setPassword] = useState(initialPassword);
   const [loading, setLoading] = useState(isLoading);
   const [error, setError] = useState(showError ? 'Invalid email or password' : '');
+
+  const fetchWithTimeout = (url: string, timeout = 30000) => {
+    return Promise.race([
+      fetch(url, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+      }),
+      new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('Timeout')), timeout)
+      ),
+    ]);
+  };
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -41,20 +57,63 @@ const LoginScreen: React.FC<LoginScreenProps> = ({
       if (onLogin) {
         await onLogin(email, password);
       } else {
-        // Default behavior
-        setTimeout(() => {
-          setLoading(false);
-          Alert.alert('Success', 'Login successful!');
-        }, 2000);
+        // Show loading message
+        // Alert.alert('Please wait', 'Connecting to server...', [{ text: 'OK' }]);
+        
+        // Fetch with 30 second timeout
+        const response: any = await fetchWithTimeout(API_URL, 3000);
+        
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const users = await response.json();
+        
+        // Check if users is an array
+        const usersArray = Array.isArray(users) ? users : [users];
+        
+        // First check if email exists
+        const userExists = usersArray.find((user: any) => 
+          user.email?.toLowerCase() === email.toLowerCase()
+        );
+        
+        if (!userExists) {
+          setError('Account not found. Please check your email or sign up.');
+          setLoading(false); // Stop loading immediately
+          return;
+        }
+        
+        // Check if password matches
+        const validUser = usersArray.find((user: any) => 
+          user.email?.toLowerCase() === email.toLowerCase() && 
+          user.password === password
+        );
+        
+        if (validUser) {
+          Alert.alert('Success', `Welcome ${validUser.fullname || validUser.username || email}!`);
+        } else {
+          setError('Incorrect password. Please try again.');
+          setLoading(false); // Stop loading immediately
+          return;
+        }
       }
-    } catch (err) {
+    } catch (err: any) {
+      console.error('Login error:', err);
+      
+      if (err.message === 'Timeout') {
+        setError('Server is waking up. Please try again in 30 seconds.');
+      } else if (err.message === 'Network request failed') {
+        setError('Cannot connect to server. Please check your internet connection.');
+      } else {
+        setError('Failed to connect to server. Please try again.');
+      }
+    } finally {
       setLoading(false);
-      setError('Login failed. Please try again.');
     }
   };
 
   const handleForgotPassword = () => {
-    Alert.alert('Forgot Password', 'Password reset functionality coming soon!');
+    Alert.alert('Forgot Password', 'Contact admin to reset password');
   };
 
   return (
@@ -149,7 +208,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: borderRadius.large,
     padding: spacing.xl,
-    // ...shadows.medium,
   },
   forgotPasswordContainer: {
     alignItems: 'flex-end',
